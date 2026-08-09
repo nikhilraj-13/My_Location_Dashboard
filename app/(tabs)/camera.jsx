@@ -1,17 +1,18 @@
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { CameraView, useCameraPermissions, useMicrophonePermissions } from "expo-camera";
 import {
   View,
   Text,
   StyleSheet,
-  Image,
   Pressable,
-  ScrollView,
+  Alert,
 } from "react-native";
 import { useState, useRef } from "react";
 import Slider from "@react-native-community/slider";
+import { addMedia } from "@/store/mediaStore";
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
+  const [micPermission, requestMicPermission] = useMicrophonePermissions();
 
   const cameraRef = useRef(null);
 
@@ -20,7 +21,13 @@ export default function CameraScreen() {
   const [torch, setTorch] = useState(false);
   const [mode, setMode] = useState("picture");
   const [zoom, setZoom] = useState(0);
-  const [media, setMedia] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [savedBadge, setSavedBadge] = useState("");
+
+  const showBadge = (text) => {
+    setSavedBadge(text);
+    setTimeout(() => setSavedBadge(""), 2000);
+  };
 
   const switchCamera = () => {
     setFacing((current) => (current === "back" ? "front" : "back"));
@@ -50,35 +57,51 @@ export default function CameraScreen() {
     });
 
     if (photo) {
-      setMedia({
+      addMedia({
         type: "photo",
         uri: photo.uri,
         width: photo.width,
         height: photo.height,
+        capturedAt: new Date().toLocaleTimeString(),
       });
+      showBadge("📷 Photo saved to Gallery");
     }
   };
 
   const recordVideo = async () => {
     if (!cameraRef.current) return;
 
+    if (!micPermission || !micPermission.granted) {
+      const micRes = await requestMicPermission();
+      if (!micRes.granted) {
+        Alert.alert("Microphone Required", "Microphone permission is required to record video.");
+        return;
+      }
+    }
+
+    setIsRecording(true);
     const video = await cameraRef.current.recordAsync();
 
     if (video) {
-      setMedia({
+      addMedia({
         type: "video",
         uri: video.uri,
+        capturedAt: new Date().toLocaleTimeString(),
       });
+      showBadge("🎥 Video saved to Gallery");
     }
+    setIsRecording(false);
   };
 
   const stopVideo = () => {
-    if (!cameraRef.current) return;
+    if (!cameraRef.current || !isRecording) return;
 
     cameraRef.current.stopRecording();
+    setIsRecording(false);
   };
 
   const activatePhotoMode = () => {
+    if (isRecording) stopVideo();
     setMode("picture");
   };
 
@@ -194,25 +217,9 @@ export default function CameraScreen() {
           )}
         </View>
 
-        {media && (
-          <View style={styles.mediaBox}>
-            <Text style={styles.mediaTitle}>Captured {media.type}</Text>
-
-            {media.type === "photo" && (
-              <Image source={{ uri: media.uri }} style={styles.previewImage} />
-            )}
-
-            <ScrollView>
-              <Text style={styles.uriText}>URI:</Text>
-
-              <Text style={styles.mediaText}>{media.uri}</Text>
-
-              {media.width && (
-                <Text style={styles.mediaText}>
-                  Size: {media.width} × {media.height}
-                </Text>
-              )}
-            </ScrollView>
+        {savedBadge !== "" && (
+          <View style={styles.savedBadge}>
+            <Text style={styles.savedBadgeText}>{savedBadge}</Text>
           </View>
         )}
       </View>
@@ -484,43 +491,21 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
 
-  mediaBox: {
+  savedBadge: {
     position: "absolute",
-    left: 12,
-    right: 12,
-    bottom: 170,
-    maxHeight: 250,
-    padding: 12,
-    borderRadius: 15,
-    backgroundColor: "rgba(5,5,5,0.94)",
+    bottom: 180,
+    alignSelf: "center",
+    backgroundColor: "rgba(0,0,0,0.82)",
+    borderRadius: 20,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
+    borderColor: "rgba(255,255,255,0.2)",
   },
 
-  mediaTitle: {
+  savedBadgeText: {
     color: "#fff",
-    fontSize: 17,
-    fontWeight: "700",
-    marginBottom: 10,
-  },
-
-  previewImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 12,
-    marginBottom: 8,
-  },
-
-  uriText: {
-    color: "#4ADE3A",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-
-  mediaText: {
-    color: "#ddd",
-    fontSize: 12,
-    marginTop: 5,
-    lineHeight: 17,
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

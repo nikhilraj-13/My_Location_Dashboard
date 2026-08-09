@@ -18,6 +18,11 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'location.fill': 'location-on',
+  'camera.fill': 'photo-camera',
+  'qrcode.viewfinder': 'qr-code-scanner',
+  'photo.on.rectangle': 'photo-library',
+  'photo.artframe': 'collections',
 } as IconMapping;
 
 /**

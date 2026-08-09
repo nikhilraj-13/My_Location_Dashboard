@@ -26,6 +26,8 @@ export default function LocationScreen() {
   const [history, setHistory] = useState([]);
   const [distance, setDistance] = useState(null);
 
+  const [isCompassActive, setIsCompassActive] = useState(false);
+
   const locationWatcher = useRef(null);
   const compassWatcher = useRef(null);
 
@@ -153,6 +155,7 @@ export default function LocationScreen() {
     compassWatcher.current = await Location.watchHeadingAsync((data) => {
       setHeading(data.trueHeading);
     });
+    setIsCompassActive(true);
   };
 
   const stopCompass = () => {
@@ -162,6 +165,7 @@ export default function LocationScreen() {
     }
 
     setHeading(0);
+    setIsCompassActive(false);
   };
 
   const searchLocation = async () => {
@@ -207,7 +211,8 @@ export default function LocationScreen() {
         Math.sin(dLon / 2) *
         Math.sin(dLon / 2);
 
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const aClamped = Math.min(1, Math.max(0, a));
+    const c = 2 * Math.atan2(Math.sqrt(aClamped), Math.sqrt(1 - aClamped));
 
     const result = earthRadius * c;
 
@@ -416,7 +421,7 @@ export default function LocationScreen() {
 
           <Text style={styles.direction}>{getDirection(heading)}</Text>
 
-          {!compassWatcher.current ? (
+          {!isCompassActive ? (
             <Button title="Start Compass" onPress={startCompass} />
           ) : (
             <Button title="Stop Compass" onPress={stopCompass} />

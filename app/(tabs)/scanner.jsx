@@ -35,12 +35,17 @@ export default function ScannerScreen() {
     setScannedData(null);
   };
 
+  const handleGalleryUpload = () => {
+    Alert.alert(
+      "Gallery Scanning",
+      "Scanning images from gallery requires image picker integration."
+    );
+  };
+
   if (!permission) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loadingText}>
-          Loading camera...
-        </Text>
+        <Text style={styles.loadingText}>Loading camera...</Text>
       </View>
     );
   }
@@ -48,17 +53,10 @@ export default function ScannerScreen() {
   if (!permission.granted) {
     return (
       <View style={styles.permissionContainer}>
-        <Text style={styles.title}>
-          Camera Permission Needed
-        </Text>
+        <Text style={styles.title}>Camera Permission Needed</Text>
 
-        <Pressable
-          style={styles.permissionButton}
-          onPress={requestPermission}
-        >
-          <Text style={styles.buttonText}>
-            Grant Permission
-          </Text>
+        <Pressable style={styles.permissionButton} onPress={requestPermission}>
+          <Text style={styles.buttonText}>Grant Permission</Text>
         </Pressable>
       </View>
     );
@@ -88,16 +86,11 @@ export default function ScannerScreen() {
             "aztec",
           ],
         }}
-        onBarcodeScanned={
-          scanned ? undefined : handleBarcodeScanned
-        }
+        onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
       />
 
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>
-          Scan QR or Barcode
-        </Text>
-
+        <Text style={styles.headerTitle}>Scan QR or Barcode</Text>
         <Text style={styles.headerSubtitle}>
           Point your camera at a code to scan
         </Text>
@@ -110,26 +103,20 @@ export default function ScannerScreen() {
           <View style={styles.cornerBottomLeft} />
           <View style={styles.cornerBottomRight} />
 
-          {!scanned && (
-            <View style={styles.scanLine} />
-          )}
+          {!scanned && <View style={styles.scanLine} />}
         </View>
 
         <Text style={styles.scanText}>
-          {scanned
-            ? "Code detected"
-            : "Place the code inside the box"}
+          {scanned ? "Code detected" : "Place the code inside the box"}
         </Text>
       </View>
 
       <View style={styles.bottomContainer}>
-        <Pressable style={styles.galleryButton}>
-          <Text style={styles.galleryButtonText}>
-            Upload From Gallery
-          </Text>
+        <Pressable style={styles.galleryButton} onPress={handleGalleryUpload}>
+          <Text style={styles.galleryButtonText}>Upload From Gallery</Text>
         </Pressable>
 
-        <Pressable style={styles.scanButton}>
+        <Pressable style={styles.scanButton} onPress={scanAgain}>
           <View style={styles.scanButtonInner} />
         </Pressable>
       </View>
@@ -137,42 +124,23 @@ export default function ScannerScreen() {
       {scannedData && (
         <View style={styles.resultBox}>
           <View style={styles.resultHeader}>
-            <Text style={styles.resultTitle}>
-              Scan Result
-            </Text>
+            <Text style={styles.resultTitle}>Scan Result</Text>
 
             <Pressable onPress={scanAgain}>
-              <Text style={styles.closeText}>
-                ×
-              </Text>
+              <Text style={styles.closeText}>×</Text>
             </Pressable>
           </View>
 
-          <Text style={styles.resultLabel}>
-            Type
-          </Text>
+          <Text style={styles.resultLabel}>Type</Text>
+          <Text style={styles.resultText}>{scannedData.type}</Text>
 
-          <Text style={styles.resultText}>
-            {scannedData.type}
-          </Text>
-
-          <Text style={styles.resultLabel}>
-            Data
-          </Text>
-
+          <Text style={styles.resultLabel}>Data</Text>
           <ScrollView style={styles.dataScroll}>
-            <Text style={styles.resultText}>
-              {scannedData.data}
-            </Text>
+            <Text style={styles.resultText}>{scannedData.data}</Text>
           </ScrollView>
 
-          <Pressable
-            style={styles.scanAgainButton}
-            onPress={scanAgain}
-          >
-            <Text style={styles.scanAgainText}>
-              Scan Again
-            </Text>
+          <Pressable style={styles.scanAgainButton} onPress={scanAgain}>
+            <Text style={styles.scanAgainText}>Scan Again</Text>
           </Pressable>
         </View>
       )}
@@ -185,23 +153,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#000",
   },
-
   camera: {
     flex: 1,
   },
-
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#111",
   },
-
   loadingText: {
     color: "#fff",
     fontSize: 18,
   },
-
   permissionContainer: {
     flex: 1,
     justifyContent: "center",
@@ -209,27 +173,23 @@ const styles = StyleSheet.create({
     padding: 30,
     backgroundColor: "#111",
   },
-
   title: {
     color: "#fff",
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20,
   },
-
   permissionButton: {
     backgroundColor: "#2196F3",
     paddingHorizontal: 25,
     paddingVertical: 14,
     borderRadius: 8,
   },
-
   buttonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
   },
-
   header: {
     position: "absolute",
     top: 50,
@@ -237,19 +197,16 @@ const styles = StyleSheet.create({
     right: 20,
     alignItems: "center",
   },
-
   headerTitle: {
     color: "#fff",
     fontSize: 22,
     fontWeight: "bold",
   },
-
   headerSubtitle: {
     color: "#ddd",
     fontSize: 14,
     marginTop: 6,
   },
-
   scannerContainer: {
     position: "absolute",
     top: "25%",
@@ -257,7 +214,6 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: "center",
   },
-
   scannerBox: {
     width: 260,
     height: 260,
@@ -265,7 +221,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.5)",
   },
-
   cornerTopLeft: {
     position: "absolute",
     top: -2,
@@ -276,7 +231,6 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
     borderColor: "#00ff88",
   },
-
   cornerTopRight: {
     position: "absolute",
     top: -2,
@@ -287,7 +241,6 @@ const styles = StyleSheet.create({
     borderRightWidth: 4,
     borderColor: "#00ff88",
   },
-
   cornerBottomLeft: {
     position: "absolute",
     bottom: -2,
@@ -298,7 +251,6 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
     borderColor: "#00ff88",
   },
-
   cornerBottomRight: {
     position: "absolute",
     bottom: -2,
@@ -309,7 +261,6 @@ const styles = StyleSheet.create({
     borderRightWidth: 4,
     borderColor: "#00ff88",
   },
-
   scanLine: {
     position: "absolute",
     left: 10,
@@ -318,13 +269,11 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: "#00ff88",
   },
-
   scanText: {
     color: "#fff",
     fontSize: 14,
     marginTop: 20,
   },
-
   bottomContainer: {
     position: "absolute",
     left: 0,
@@ -332,7 +281,6 @@ const styles = StyleSheet.create({
     bottom: 30,
     alignItems: "center",
   },
-
   galleryButton: {
     backgroundColor: "#fff",
     paddingHorizontal: 22,
@@ -340,13 +288,11 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginBottom: 25,
   },
-
   galleryButtonText: {
     color: "#222",
     fontSize: 14,
     fontWeight: "600",
   },
-
   scanButton: {
     width: 75,
     height: 75,
@@ -356,14 +302,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   scanButtonInner: {
     width: 60,
     height: 60,
     borderRadius: 30,
     backgroundColor: "#fff",
   },
-
   resultBox: {
     position: "absolute",
     left: 15,
@@ -373,25 +317,21 @@ const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 15,
   },
-
   resultHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 12,
   },
-
   resultTitle: {
     color: "#222",
     fontSize: 20,
     fontWeight: "bold",
   },
-
   closeText: {
     color: "#555",
     fontSize: 28,
   },
-
   resultLabel: {
     color: "#777",
     fontSize: 12,
@@ -399,17 +339,14 @@ const styles = StyleSheet.create({
     marginBottom: 3,
     textTransform: "uppercase",
   },
-
   resultText: {
     color: "#222",
     fontSize: 14,
     marginBottom: 8,
   },
-
   dataScroll: {
     maxHeight: 70,
   },
-
   scanAgainButton: {
     backgroundColor: "#2196F3",
     paddingVertical: 12,
@@ -417,7 +354,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 10,
   },
-
   scanAgainText: {
     color: "#fff",
     fontSize: 15,
